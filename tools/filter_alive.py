@@ -41,10 +41,10 @@ try:
 
     def test(name):
         url = ("http://127.0.0.1:9090/proxies/" + urllib.parse.quote(name) +
-               "/delay?timeout=10000&url=" +
+               "/delay?timeout=20000&url=" +
                urllib.parse.quote("https://1.1.1.1/cdn-cgi/trace"))
         try:
-            with urllib.request.urlopen(url, timeout=15) as r:
+            with urllib.request.urlopen(url, timeout=20) as r:
                 return name, json.load(r).get("delay")
         except Exception:
             return name, None
@@ -52,9 +52,9 @@ try:
     # Two rounds: OpenVPN handshake is slow; a node that fails round 1 may
     # pass once warmed up. Keep anything that passes either round.
     alive = {}
-    for rnd in (1, 2):
+    for rnd in (1, 2, 3):
         todo = [n for n in names if n not in alive]
-        with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        with concurrent.futures.ThreadPoolExecutor(8) as ex:
             for name, delay in ex.map(test, todo):
                 if isinstance(delay, int):
                     alive[name] = delay
