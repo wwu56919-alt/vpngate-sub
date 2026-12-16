@@ -16,7 +16,7 @@ jobs:
           curl -sf --max-time 60 "https://www.vpngate.net/api/iphone/" -o /tmp/vg.csv \
             || curl -sf --max-time 60 "http://www.vpngate.net/api/iphone/" -o /tmp/vg.csv
           wc -l /tmp/vg.csv
-          python3 tools/build_clash.py --country JP,KR,US,GB,CA,AU --top-n JP=30,KR=20,US=20,GB=15,CA=15,AU=15 \
+          python3 tools/build_clash.py --country JP,KR,US,GB,CA,AU --top-n JP=60,KR=20,US=20,GB=15,CA=15,AU=15 \
             --csv /tmp/vg.csv --out /tmp/new.yaml
       - name: Download Mihomo
         run: |
