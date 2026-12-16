@@ -73,7 +73,7 @@ cfg["proxies"] = [p for p in cfg["proxies"] if p["name"] in alive]
 for group in cfg.get("proxy-groups", []):
     if "proxies" in group:
         group["proxies"] = [n for n in group["proxies"]
-                            if n in alive or not re.match(r"(JP|KR)-", n)]
+                            if n in alive or not re.match(r"[A-Z]{2}-", n)]
 with open(CONFIG, "w") as f:
     yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 print("kept:", ", ".join(f"{n}({alive[n]}ms)" for n in alive))
