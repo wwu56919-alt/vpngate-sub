@@ -74,6 +74,26 @@ for group in cfg.get("proxy-groups", []):
     if "proxies" in group:
         group["proxies"] = [n for n in group["proxies"]
                             if n in alive or not re.match(r"[A-Z]{2}-", n)]
+# Thin pools (US/GB/CA/AU) can lose every node in a round. Mihomo rejects a
+# config containing a group with empty `proxies` ("`use` or `proxies`
+# missing"), which would break the whole subscription on the client, so drop
+# emptied groups and every reference to them (repeat: dropping one group can
+# empty a parent group that only referenced it).
+changed = True
+while changed:
+    changed = False
+    empty = {g["name"] for g in cfg.get("proxy-groups", [])
+             if not g.get("proxies") and not g.get("use")}
+    if empty:
+        cfg["proxy-groups"] = [g for g in cfg["proxy-groups"]
+                               if g["name"] not in empty]
+        print("dropped empty groups:", ", ".join(sorted(empty)))
+        changed = True
+        for group in cfg["proxy-groups"]:
+            if "proxies" in group:
+                kept = [n for n in group["proxies"] if n not in empty]
+                if kept != group["proxies"]:
+                    group["proxies"] = kept
 with open(CONFIG, "w") as f:
     yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
 print("kept:", ", ".join(f"{n}({alive[n]}ms)" for n in alive))
